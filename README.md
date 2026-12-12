@@ -1,6 +1,6 @@
-# Experiment ___: Automatic Street Light Control Using Raspberry Pi 4 and LDR
-## Name: 
-## Reg No:
+# Experiment 3 : Automatic Street Light Control Using Raspberry Pi 4 and LDR
+## Name: SUDHINDRA R
+## Reg No: 212224240164
 # Aim
 To design and simulate an automatic street light control system using Raspberry Pi 4 and a Light Dependent Resistor (LDR), which automatically switches the street light ON or OFF based on the surrounding light intensity.
 # Components Required
@@ -85,9 +85,51 @@ Step 6: Verify the output
 4. Verify the correct operation of the LED based on the threshold value.
 
 # Output
-* Python code
-* Circuit Connection
-* Code Execution Output
+## Python code
+```
+import RPi.GPIO as GPIO
+import spidev
+import time
+
+LED = 17
+THRESHOLD = 500
+
+GPIO.setmode(GPIO.BCM)
+GPIO.setup(LED, GPIO.OUT)
+
+spi = spidev.SpiDev()
+spi.open(0, 0)
+spi.max_speed_hz = 1350000
+
+def read_adc(channel):
+    adc = spi.xfer2([1, (8 + channel) << 4, 0])
+    return ((adc[1] & 3) << 8) + adc[2]
+
+try:
+    while True:
+        light = read_adc(0)
+
+        if light < THRESHOLD:
+            GPIO.output(LED, GPIO.HIGH)
+            print("LDR:", light, "| Street Light ON")
+        else:
+            GPIO.output(LED, GPIO.LOW)
+            print("LDR:", light, "| Street Light OFF")
+
+        time.sleep(1)
+
+except KeyboardInterrupt:
+    pass
+
+finally:
+    GPIO.cleanup()
+    spi.close()
+```
+## Circuit Connection
+<img width="926" height="677" alt="image" src="https://github.com/user-attachments/assets/c44db500-9815-4140-9ef3-69b2de11a981" />
+
+## Code Execution Output
+<img width="1800" height="1190" alt="image" src="https://github.com/user-attachments/assets/cf74ce39-0848-485c-9f98-947061aab8e6" />
 
 # Result
 The automatic street light control system was successfully designed and simulated using Raspberry Pi 4 and an LDR sensor. The system detected the surrounding light intensity and automatically switched the LED ON under dark conditions and OFF under bright conditions using threshold-based control.

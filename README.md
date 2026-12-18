@@ -88,48 +88,46 @@ Step 6: Verify the output
 ## Python code
 ```
 import RPi.GPIO as GPIO
-import spidev
 import time
 
-LED = 17
-THRESHOLD = 500
+# GPIO pin configuration
+LDR = 17
+LED = 27
 
 GPIO.setmode(GPIO.BCM)
+
+GPIO.setup(LDR, GPIO.IN)
 GPIO.setup(LED, GPIO.OUT)
-
-spi = spidev.SpiDev()
-spi.open(0, 0)
-spi.max_speed_hz = 1350000
-
-def read_adc(channel):
-    adc = spi.xfer2([1, (8 + channel) << 4, 0])
-    return ((adc[1] & 3) << 8) + adc[2]
 
 try:
     while True:
-        light = read_adc(0)
 
-        if light < THRESHOLD:
+        ldr_value = GPIO.input(LDR)
+
+        if ldr_value == 1:
+            print("Darkness detected - Street Light ON")
             GPIO.output(LED, GPIO.HIGH)
-            print("LDR:", light, "| Street Light ON")
+
         else:
+            print("Light detected - Street Light OFF")
             GPIO.output(LED, GPIO.LOW)
-            print("LDR:", light, "| Street Light OFF")
 
         time.sleep(1)
 
 except KeyboardInterrupt:
-    pass
+    print("Program stopped")
 
 finally:
+    GPIO.output(LED, GPIO.LOW)
     GPIO.cleanup()
-    spi.close()
+
 ```
 ## Circuit Connection
 <img width="926" height="677" alt="image" src="https://github.com/user-attachments/assets/c44db500-9815-4140-9ef3-69b2de11a981" />
 
 ## Code Execution Output
-<img width="1800" height="1190" alt="image" src="https://github.com/user-attachments/assets/cf74ce39-0848-485c-9f98-947061aab8e6" />
+<img width="1472" height="1600" alt="image" src="https://github.com/user-attachments/assets/8869f472-baef-4425-9c53-8834482d1ce7" />
+<img width="1600" height="1505" alt="image" src="https://github.com/user-attachments/assets/58e7bbbf-4f79-4dcc-a063-12e6e3264e17" />
 
 # Result
 The automatic street light control system was successfully designed and simulated using Raspberry Pi 4 and an LDR sensor. The system detected the surrounding light intensity and automatically switched the LED ON under dark conditions and OFF under bright conditions using threshold-based control.
